@@ -1,0 +1,44 @@
+name: Sync solved problems
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dsa-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync platforms and rebuild README
+        env:
+          # Optional: add a repository secret named LEETCODE_SESSION with your
+          # leetcode.com session cookie to capture accepted code during sync.
+          LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
+        run: python -m dsa sync --no-git
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+          else
+            git commit -m "sync: update solved problems"
+            git push
+          fi

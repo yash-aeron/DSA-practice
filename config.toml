@@ -1,0 +1,27 @@
+# Fill in the usernames you use on each platform. Leave empty to disable that
+# platform's scheduled sync (the browser userscript still works for all of them).
+
+[platforms.leetcode]
+username = ""
+# Number of recent accepted submissions to check each run (max ~20 is reliable).
+recent_limit = 20
+
+[platforms.codeforces]
+username = ""
+
+[platforms.atcoder]
+username = ""
+# How far back the sync looks on the first run (in days).
+since_days = 3650
+
+[serve]
+port = 8765
+
+[git]
+# Commit (and push) automatically after logging from the userscript or CLI.
+auto_commit = true
+auto_push = true
+
+[sync]
+# How far back Codeforces sync looks on the first run (in days).
+since_days = 3650
