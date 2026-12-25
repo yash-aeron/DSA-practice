@@ -10,9 +10,9 @@
     "Brainteaser"
   ],
   "rating": null,
-  "language": null,
+  "language": "C++",
   "solved_at": "2026-12-25T07:10:42Z",
   "submission_id": "2224404153",
-  "has_code": false,
+  "has_code": true,
   "source": "cron"
 }

@@ -16,7 +16,7 @@ and my notes.
 
 | Date | Problem | Platform | Difficulty | Code | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 | [Bulb Switcher](https://leetcode.com/problems/bulb-switcher/) | LeetCode | Medium | pending | [notes](problems/leetcode/0319-bulb-switcher/notes.md) |
+| 2026-12-25 | [Bulb Switcher](https://leetcode.com/problems/bulb-switcher/) | LeetCode | Medium | [solution.cpp](problems/leetcode/0319-bulb-switcher/solution.cpp) | [notes](problems/leetcode/0319-bulb-switcher/notes.md) |
 | 2026-12-25 | [Summary Ranges](https://leetcode.com/problems/summary-ranges/) | LeetCode | Easy | [solution.cpp](problems/leetcode/0228-summary-ranges/solution.cpp) | [notes](problems/leetcode/0228-summary-ranges/notes.md) |
 | 2026-12-24 | [Concatenation of Array](https://leetcode.com/problems/concatenation-of-array/) | LeetCode | Easy | [solution.cpp](problems/leetcode/1929-concatenation-of-array/solution.cpp) | [notes](problems/leetcode/1929-concatenation-of-array/notes.md) |
 | 2026-12-23 | [Two Sum](https://leetcode.com/problems/two-sum/) | LeetCode | Easy | [solution.cpp](problems/leetcode/0001-two-sum/solution.cpp) | [notes](problems/leetcode/0001-two-sum/notes.md) |
