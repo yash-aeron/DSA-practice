@@ -54,7 +54,7 @@ def _fetch_submissions(username: str, since_days: int) -> list[dict]:
     start = int(time.time()) - int(since_days) * 86400
     collected: list[dict] = []
     for _ in range(40):  # safety cap: 40 * 500 = 20k submissions
-        data = request_json(f"{SUBMISSIONS_URL}?user={username}&from={start}")
+        data = request_json(f"{SUBMISSIONS_URL}?user={username}&from_second={start}")
         if not isinstance(data, list) or not data:
             break
         collected.extend(data)

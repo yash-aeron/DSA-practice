@@ -1,0 +1,20 @@
+{
+  "platform": "leetcode",
+  "problem_id": "104",
+  "title": "Maximum Depth of Binary Tree",
+  "slug": "0104-maximum-depth-of-binary-tree",
+  "url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+  "difficulty": "Easy",
+  "tags": [
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Binary Tree"
+  ],
+  "rating": null,
+  "language": null,
+  "solved_at": "2026-10-29T16:28:48Z",
+  "submission_id": "2184877338",
+  "has_code": false,
+  "source": "cron"
+}

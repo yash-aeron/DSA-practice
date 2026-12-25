@@ -12,6 +12,7 @@ PLATFORM_NAMES = {
     "leetcode": "LeetCode",
     "codeforces": "Codeforces",
     "atcoder": "AtCoder",
+    "cses": "CSES",
     "geeksforgeeks": "GeeksforGeeks",
     "hackerrank": "HackerRank",
 }
@@ -28,18 +29,20 @@ and my notes.
 README_FOOTER = """
 ## How this repo works
 
-- **Scheduled sync** (GitHub Actions, every 6 hours) polls LeetCode, Codeforces and AtCoder
+- **Scheduled sync** (GitHub Actions, every 6 hours) polls LeetCode, Codeforces, AtCoder and CSES
   profiles for new accepted submissions and logs them with metadata. Add your usernames to
-  `config.toml` to enable it. Codeforces and AtCoder don't expose source code via API, so sync
-  logs those entries with `code: pending`; the userscript fills in the code when you solve in the
-  browser. For LeetCode code during sync, optionally add a repo secret named `LEETCODE_SESSION`
-  containing your leetcode.com session cookie.
+  `config.toml` to enable LeetCode, Codeforces and AtCoder. Codeforces and AtCoder don't expose
+  source code via API, so sync logs those entries with `code: pending`; the userscript fills in the
+  code when you solve in the browser. For LeetCode code during sync, optionally add a repo secret
+  named `LEETCODE_SESSION` containing your leetcode.com session cookie. CSES has no public solved
+  list API, so add a repo secret named `CSES_SESSION` containing your `PHPSESSID` cookie from
+  cses.fi to enable scheduled CSES sync (including source code).
 - **Browser userscript** (`userscript/dsa-logger.user.js`) captures accepted solutions straight
-  from the editor on LeetCode, Codeforces, AtCoder, GeeksforGeeks and HackerRank, then POSTs them
-  to the local `dsa serve` daemon, which writes the entry and commits/pushes. If the daemon isn't
-  running, payloads are queued in the browser and flushed the next time it is reachable.
-  GeeksforGeeks and HackerRank have no public API, so the userscript is the only way they get
-  logged.
+  from the editor or result page on LeetCode, Codeforces, AtCoder, CSES, GeeksforGeeks and
+  HackerRank, then POSTs them to the local `dsa serve` daemon, which writes the entry and
+  commits/pushes. If the daemon isn't running, payloads are queued in the browser and flushed the
+  next time it is reachable. GeeksforGeeks and HackerRank have no public API, so the userscript is
+  the only way they get logged.
 - Entries live in `problems/<platform>/<problem>/` with `meta.json`, `solution.<ext>` (if captured)
   and `notes.md`. Sync only fills in missing metadata and **never overwrites your code or notes**.
 

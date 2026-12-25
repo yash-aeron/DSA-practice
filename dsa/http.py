@@ -16,17 +16,18 @@ class HttpError(RuntimeError):
     pass
 
 
-def request_json(
+def _request(
     url: str,
     *,
     data: dict | None = None,
     headers: dict[str, str] | None = None,
+    accept: str = "application/json",
     timeout: int = 30,
     retries: int = 2,
+    decode_json: bool = False,
 ) -> Any:
-    """POST (when data is given) or GET a URL and decode the JSON response."""
     body = None
-    merged_headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+    merged_headers = {"User-Agent": USER_AGENT, "Accept": accept}
     if headers:
         merged_headers.update(headers)
     if data is not None:
@@ -39,9 +40,39 @@ def request_json(
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 payload = resp.read().decode("utf-8", errors="replace")
-            return json.loads(payload)
+            return json.loads(payload) if decode_json else payload
         except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError) as exc:
             last_error = exc
             if attempt < retries:
                 time.sleep(1.5 * (attempt + 1))
     raise HttpError(f"Request to {url} failed: {last_error}") from last_error
+
+
+def request_json(
+    url: str,
+    *,
+    data: dict | None = None,
+    headers: dict[str, str] | None = None,
+    timeout: int = 30,
+    retries: int = 2,
+) -> Any:
+    """POST (when data is given) or GET a URL and decode the JSON response."""
+    return _request(url, data=data, headers=headers, accept="application/json", timeout=timeout, retries=retries, decode_json=True)
+
+
+def request_text(
+    url: str,
+    *,
+    headers: dict[str, str] | None = None,
+    timeout: int = 30,
+    retries: int = 2,
+) -> str:
+    """GET a URL and return the decoded response body as text."""
+    return _request(
+        url,
+        headers=headers,
+        accept="text/html,application/xhtml+xml,*/*",
+        timeout=timeout,
+        retries=retries,
+        decode_json=False,
+    )

@@ -1,0 +1,18 @@
+{
+  "platform": "codeforces",
+  "problem_id": "4A",
+  "title": "Watermelon",
+  "slug": "4a-watermelon",
+  "url": "https://codeforces.com/contest/4/problem/A",
+  "difficulty": "Easy",
+  "tags": [
+    "brute force",
+    "math"
+  ],
+  "rating": 800,
+  "language": "C++20 (GCC 13-64)",
+  "solved_at": "2026-01-15T13:45:43Z",
+  "submission_id": "357962191",
+  "has_code": false,
+  "source": "cron"
+}

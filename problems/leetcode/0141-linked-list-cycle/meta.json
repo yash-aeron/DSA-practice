@@ -1,0 +1,20 @@
+{
+  "platform": "leetcode",
+  "problem_id": "141",
+  "title": "Linked List Cycle",
+  "slug": "0141-linked-list-cycle",
+  "url": "https://leetcode.com/problems/linked-list-cycle/",
+  "difficulty": "Easy",
+  "tags": [
+    "Hash Table",
+    "Linked List",
+    "Two Pointers",
+    "Floyd's Cycle Finding Algorithm"
+  ],
+  "rating": null,
+  "language": null,
+  "solved_at": "2026-10-29T07:36:42Z",
+  "submission_id": "2184534776",
+  "has_code": false,
+  "source": "cron"
+}

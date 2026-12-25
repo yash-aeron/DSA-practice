@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from .adapters import CRON_ADAPTERS, solve_from_payload
@@ -68,14 +69,32 @@ def sync_platforms(
             results["errors"][platform] = "unknown platform (cron sync supports: " + ", ".join(CRON_ADAPTERS) + ")"
             continue
         settings = config.get("platforms", {}).get(platform, {})
-        if not (settings.get("username") or "").strip():
-            results["platforms"][platform] = {"skipped": "no username configured"}
-            continue
-        try:
-            solves = adapter(config)
-        except Exception as exc:  # keep other platforms working when one is down
-            results["errors"][platform] = str(exc)
-            continue
+        if platform == "cses":
+            if settings.get("enabled") is False:
+                results["platforms"][platform] = {"skipped": "disabled in config.toml"}
+                continue
+            if not os.environ.get("CSES_SESSION", "").strip():
+                results["platforms"][platform] = {"skipped": "no CSES_SESSION configured"}
+                continue
+            known = {
+                str(e.get("problem_id") or "")
+                for e in repo.all_entries()
+                if e.get("platform") == "cses" and e.get("_has_code")
+            }
+            try:
+                solves = adapter(config, skip_code_ids=known)
+            except Exception as exc:  # keep other platforms working when one is down
+                results["errors"][platform] = str(exc)
+                continue
+        else:
+            if not (settings.get("username") or "").strip():
+                results["platforms"][platform] = {"skipped": "no username configured"}
+                continue
+            try:
+                solves = adapter(config)
+            except Exception as exc:  # keep other platforms working when one is down
+                results["errors"][platform] = str(exc)
+                continue
         results["platforms"][platform] = {"fetched": len(solves)}
         all_solves.extend(solves)
 

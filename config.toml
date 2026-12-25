@@ -2,17 +2,26 @@
 # platform's scheduled sync (the browser userscript still works for all of them).
 
 [platforms.leetcode]
-username = ""
+username = "ysh_192"
 # Number of recent accepted submissions to check each run (max ~20 is reliable).
 recent_limit = 20
 
 [platforms.codeforces]
-username = ""
+username = "aeronyash2020"
 
 [platforms.atcoder]
-username = ""
+username = "ysh_192"
 # How far back the sync looks on the first run (in days).
 since_days = 3650
+
+[platforms.cses]
+username = "hatcher_coder"
+# CSES has no public solved-list API. Set a CSES_SESSION env var (or GitHub
+# repo secret) with your PHPSESSID cookie from cses.fi to enable scheduled sync.
+# The browser userscript captures CSES solutions directly without any secret.
+enabled = true
+# Max CSES solved tasks to fetch full submission code for per sync run.
+detail_limit = 25
 
 [serve]
 port = 8765

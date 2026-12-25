@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import unittest
+from unittest import mock
 
-from dsa.adapters import atcoder, codeforces, generic, leetcode
+from dsa.adapters import atcoder, codeforces, cses, generic, leetcode
 from dsa.adapters.base import slug_from_url, slugify
 from dsa.languages import extension_for
 from dsa.models import normalize_difficulty
@@ -148,6 +149,98 @@ class AtCoderTests(unittest.TestCase):
         self.assertEqual(solve.difficulty, "Medium")
         self.assertEqual(solve.submission_id, "2")
 
+    def test_fetch_submissions_uses_from_second_param(self):
+        with mock.patch.object(atcoder, "request_json", return_value=[]) as mocked:
+            result = atcoder._fetch_submissions("user", 10)
+        self.assertEqual(result, [])
+        url = mocked.call_args.args[0]
+        self.assertIn("from_second=", url)
+        self.assertNotIn("&from=", url)
+
+
+class CSESTests(unittest.TestCase):
+    PROBLEMSET_HTML = """
+    <h2>General</h2>
+    <ul class="task-list">
+      <li class="text"><a href="/problemset/text/2433">Introduction</a>
+    </ul>
+    <h2>Introductory Problems</h2>
+    <ul class="task-list">
+      <li class="task"><a href="/problemset/task/1068">Weird Algorithm</a><span class="detail">1 / 2</span> <span class="task-score icon full"></span>
+      <li class="task"><a href="/problemset/task/1083">Missing Number</a><span class="detail">1 / 2</span> <span class="task-score icon "></span>
+    </ul>
+    <h2>Dynamic Programming</h2>
+    <ul class="task-list">
+      <li class="task"><a href="/problemset/task/1633">Dice Combinations</a><span class="detail">1 / 2</span> <span class="task-score icon full"></span>
+    </ul>
+    """
+
+    def test_make_slug(self):
+        self.assertEqual(cses.make_slug("1068", "Weird Algorithm"), "1068-weird-algorithm")
+        self.assertEqual(cses.make_slug("1068", None), "1068")
+
+    def test_parse_problemset_unclosed_li(self):
+        tasks = cses.parse_problemset(self.PROBLEMSET_HTML)
+        self.assertEqual(
+            tasks,
+            [
+                {"task_id": "1068", "title": "Weird Algorithm", "category": "Introductory Problems", "solved": True},
+                {"task_id": "1083", "title": "Missing Number", "category": "Introductory Problems", "solved": False},
+                {"task_id": "1633", "title": "Dice Combinations", "category": "Dynamic Programming", "solved": True},
+            ],
+        )
+
+    def test_parse_task_accepted_submissions(self):
+        html = """
+        <ul class="sidebar">
+          <li><a href="/problemset/result/111/">2026-12-20 10:00:00</a> <span class="task-score icon zero"></span>
+          <li><a href="/problemset/result/222/">2026-12-21 11:00:00</a> <span class="task-score icon full"></span>
+          <li><a href="/problemset/result/222/">2026-12-21 11:00:00</a> <span class="task-score icon full"></span>
+        </ul>
+        """
+        self.assertEqual(cses.parse_task_accepted_submissions(html), ["222"])
+
+    def test_parse_result_page_raw_pre(self):
+        html = """
+        <table class="summary-table">
+          <tr><td>Task:</td><td><a href="/problemset/task/1068">Weird Algorithm</a></td></tr>
+          <tr><td>Submission time:</td><td>2026-12-25 12:30:00 +0200</td></tr>
+          <tr><td>Language:</td><td>C++</td></tr>
+          <tr><td>Status:</td><td>READY</td></tr>
+          <tr><td>Result:</td><td><span class="inline-score">ACCEPTED</span></td></tr>
+        </table>
+        <h2>Code</h2>
+        <pre class="prettyprint linenums">
+#include &lt;iostream&gt;
+int main() { return 0; }
+</pre>
+        """
+        parsed = cses.parse_result_page(html)
+        self.assertEqual(parsed["task_id"], "1068")
+        self.assertEqual(parsed["title"], "Weird Algorithm")
+        self.assertEqual(parsed["language"], "C++")
+        self.assertEqual(parsed["status"], "READY")
+        self.assertEqual(parsed["result"], "ACCEPTED")
+        self.assertEqual(parsed["solved_at"], "2026-12-25T10:30:00Z")
+        self.assertEqual(parsed["code"], "#include <iostream>\nint main() { return 0; }")
+
+    def test_parse_result_page_div_linenums(self):
+        html = """
+        <table class="summary-table">
+          <tr><th>Task:</th><td><a href="/problemset/task/1068">Weird Algorithm</a></td></tr>
+          <tr><th>Language:</th><td>Python3</td></tr>
+          <tr><th>Status:</th><td>READY</td></tr>
+          <tr><th>Result:</th><td>ACCEPTED</td></tr>
+        </table>
+        <pre class="prettyprint linenums"><div class="linenums"><div><span>n = int(input())</span></div><div><span></span></div><div><span>print(n)</span></div></div></pre>
+        """
+        parsed = cses.parse_result_page(html)
+        self.assertEqual(parsed["code"], "n = int(input())\n\nprint(n)")
+
+    def test_is_logged_out(self):
+        self.assertTrue(cses.is_logged_out('<a class="account" href="/login">Login</a>'))
+        self.assertFalse(cses.is_logged_out('<a class="account" href="/user/1">yash</a>'))
+
 
 class GenericPayloadTests(unittest.TestCase):
     def test_slugs(self):
@@ -213,10 +306,30 @@ class GenericPayloadTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             generic.solve_from_payload({"platform": "gfg"})
 
+    def test_cses_payload_without_network(self):
+        payload = {
+            "platform": "cses",
+            "url": "https://cses.fi/problemset/task/1068",
+            "title": "Weird Algorithm",
+            "tags": ["Introductory Problems"],
+            "language": "C++",
+            "code": "int main(){}",
+            "submission_id": "999",
+        }
+        solve = generic.solve_from_payload(payload)
+        self.assertEqual(solve.platform, "cses")
+        self.assertEqual(solve.problem_id, "1068")
+        self.assertEqual(solve.slug, "1068-weird-algorithm")
+        self.assertEqual(solve.url, "https://cses.fi/problemset/task/1068")
+        self.assertEqual(solve.tags, ["Introductory Problems"])
+        self.assertEqual(solve.submission_id, "999")
+        self.assertEqual(solve.source, "userscript")
+
     def test_normalize_platform(self):
         self.assertEqual(generic.normalize_platform("LC"), "leetcode")
         self.assertEqual(generic.normalize_platform("GeeksforGeeks"), "geeksforgeeks")
         self.assertEqual(generic.normalize_platform("HR"), "hackerrank")
+        self.assertEqual(generic.normalize_platform("CSES"), "cses")
 
 
 if __name__ == "__main__":

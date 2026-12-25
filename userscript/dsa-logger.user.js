@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         DSA Logger
 // @namespace    dsa-solutions
-// @version      0.1.0
+// @version      0.2.0
 // @description  Capture accepted solutions and log them to your local dsa-solutions repo (python -m dsa serve).
 // @match        https://leetcode.com/problems/*
 // @match        https://codeforces.com/contest/*/submit*
@@ -11,6 +11,7 @@
 // @match        https://codeforces.com/problemset/status*
 // @match        https://atcoder.jp/contests/*/submit*
 // @match        https://atcoder.jp/contests/*/submissions/me*
+// @match        https://cses.fi/problemset/result/*
 // @match        https://www.geeksforgeeks.org/problems/*
 // @match        https://www.hackerrank.com/challenges/*
 // @match        https://www.hackerrank.com/contests/*/challenges/*
@@ -335,7 +336,8 @@
 
   function cleanTitle(raw) {
     return String(raw || '')
-      .replace(/\s*[|\-–]\s*(Practice\s*[|\-–]\s*)?(LeetCode|GeeksforGeeks|HackerRank|Codeforces|AtCoder).*$/i, '')
+      .replace(/^CSES\s*[-–|]\s*/i, '')
+      .replace(/\s*[|\-–]\s*(Practice\s*[|\-–]\s*)?(LeetCode|GeeksforGeeks|HackerRank|Codeforces|AtCoder|CSES).*$/i, '')
       .trim();
   }
 
@@ -536,6 +538,87 @@
     }, 2000);
   }
 
+  // ---------- CSES -------------------------------------------------------------
+
+  function extractCsesCode(pre) {
+    if (!pre) return '';
+    const lineEls = pre.querySelectorAll('ol.linenums > li, div.linenums > div');
+    if (lineEls.length) {
+      return Array.from(lineEls, (el) => el.textContent || '').join('\n').replace(/^\r?\n+|\r?\n+$/g, '');
+    }
+    return (pre.textContent || '').replace(/^\r?\n+|\r?\n+$/g, '');
+  }
+
+  function initCSES() {
+    const match = location.pathname.match(/\/problemset\/result\/(\d+)/);
+    if (!match) return;
+    const submissionId = match[1];
+    let attempts = 0;
+    let timer = null;
+
+    const readSummary = () => {
+      const tables = document.querySelectorAll('table.summary-table');
+      const candidates = tables.length ? tables : document.querySelectorAll('.content table');
+      for (const table of candidates) {
+        const rows = {};
+        for (const tr of table.querySelectorAll('tr')) {
+          const cells = tr.querySelectorAll('th, td');
+          if (cells.length < 2) continue;
+          const key = (cells[0].textContent || '').trim().replace(/:$/, '').trim().toLowerCase();
+          if (key) rows[key] = { text: (cells[1].textContent || '').trim(), cell: cells[1] };
+        }
+        if (rows.task || rows.language || rows.result || rows.status) return rows;
+      }
+      return {};
+    };
+
+    const check = async () => {
+      attempts += 1;
+      const rows = readSummary();
+      const status = (rows.status && rows.status.text) || '';
+      const verdict = (rows.result && rows.result.text) || '';
+      if (/pending|compiling|testing|waiting|running/i.test(status)) {
+        if (attempts >= 40 && timer) clearInterval(timer);
+        return;
+      }
+      const rejected = /wrong|time|memory|error|exceeded/i.test(verdict);
+      if (rejected || !/\bACCEPTED\b/i.test(verdict)) {
+        if ((/ready/i.test(status) || verdict) || attempts >= 40) {
+          if (timer) clearInterval(timer);
+        }
+        return;
+      }
+      const taskLink =
+        (rows.task && rows.task.cell.querySelector('a[href*="/problemset/task/"]')) ||
+        document.querySelector('a[href*="/problemset/task/"]');
+      const taskMatch = taskLink && (taskLink.getAttribute('href') || '').match(/\/problemset\/task\/(\d+)/);
+      const taskId = taskMatch ? taskMatch[1] : '';
+      const pre = document.querySelector('pre.linenums, pre.prettyprint');
+      const code = extractCsesCode(pre);
+      if (!taskId || !code.trim()) {
+        if (attempts >= 40 && timer) clearInterval(timer);
+        return;
+      }
+      if (timer) clearInterval(timer);
+      const title = cleanTitle(
+        (taskLink && taskLink.textContent) || (rows.task && rows.task.text) || currentTitle(taskId)
+      ) || `CSES ${taskId}`;
+      const language = (rows.language && rows.language.text) || null;
+      await sendPayload({
+        platform: 'cses',
+        problem_id: taskId,
+        url: `https://cses.fi/problemset/task/${taskId}`,
+        title,
+        language,
+        code,
+        submission_id: submissionId,
+      });
+    };
+
+    timer = setInterval(check, 1500);
+    check();
+  }
+
   // ---------- GFG / HackerRank (DOM watcher) ----------------------------------
 
   function watchAccepted(acceptPattern, isSubmitLabel, buildPayload) {
@@ -642,6 +725,8 @@
     } else if (host.endsWith('atcoder.jp')) {
       initAtCoderSubmit();
       initAtCoderResults();
+    } else if (host.endsWith('cses.fi')) {
+      initCSES();
     } else if (host.endsWith('geeksforgeeks.org')) {
       initGeeksforGeeks();
     } else if (host.endsWith('hackerrank.com')) {

@@ -5,7 +5,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from ..models import Solve, level_from_rating, normalize_difficulty, utc_now_iso
-from . import atcoder, codeforces, leetcode
+from . import atcoder, codeforces, cses, leetcode
 from .base import slug_from_url, slugify
 
 ALIASES = {
@@ -15,6 +15,8 @@ ALIASES = {
     "codeforces": "codeforces",
     "ac": "atcoder",
     "atcoder": "atcoder",
+    "cses": "cses",
+    "cses.fi": "cses",
     "gfg": "geeksforgeeks",
     "geeksforgeeks": "geeksforgeeks",
     "hackerrank": "hackerrank",
@@ -59,6 +61,8 @@ def _extract_slug(platform: str, url: str) -> str:
         return _since_marker(parts, "challenges") or slug_from_url(url)
     if platform == "atcoder":
         return (_since_marker(parts, "tasks") or slug_from_url(url)).replace("_", "-").lower()
+    if platform == "cses":
+        return _since_marker(parts, "task") or _since_marker(parts, "submit") or slug_from_url(url)
     return slug_from_url(url)
 
 
@@ -157,6 +161,34 @@ def _from_atcoder(payload: dict, url: str) -> Solve:
     )
 
 
+def _from_cses(payload: dict, url: str) -> Solve:
+    match = re.search(r"/problemset/(?:task|submit)/(\d+)", url)
+    task_id = match.group(1) if match else str(payload.get("problem_id") or "")
+    tags = _as_tags(payload.get("tags"))
+    info: dict = {}
+    if task_id and (not payload.get("title") or not tags):
+        info = cses.fetch_catalog().get(task_id) or {}
+    title = str(payload.get("title") or info.get("title") or (f"CSES {task_id}" if task_id else _extract_slug("cses", url)))
+    if not tags and info.get("category"):
+        tags = [info["category"]]
+    canonical = f"{cses.BASE_URL}/problemset/task/{task_id}" if task_id else url
+    slug = cses.make_slug(task_id, title) if task_id else _extract_slug("cses", url)
+    return Solve(
+        platform="cses",
+        problem_id=task_id or slug,
+        title=title,
+        slug=slug,
+        url=canonical,
+        difficulty=normalize_difficulty(payload.get("difficulty")),
+        tags=tags,
+        language=payload.get("language"),
+        code=payload.get("code"),
+        submission_id=str(payload["submission_id"]) if payload.get("submission_id") else None,
+        solved_at=payload.get("solved_at"),
+        source="userscript",
+    )
+
+
 def solve_from_payload(payload: dict) -> Solve:
     """Build a normalized Solve from a userscript/CLI payload."""
     if not isinstance(payload, dict):
@@ -172,6 +204,8 @@ def solve_from_payload(payload: dict) -> Solve:
         solve = _from_codeforces(payload, url)
     elif platform == "atcoder":
         solve = _from_atcoder(payload, url)
+    elif platform == "cses":
+        solve = _from_cses(payload, url)
     else:
         slug = _extract_slug(platform, url)
         problem_id = str(payload.get("problem_id") or slug)

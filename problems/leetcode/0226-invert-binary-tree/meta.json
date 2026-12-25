@@ -1,0 +1,20 @@
+{
+  "platform": "leetcode",
+  "problem_id": "226",
+  "title": "Invert Binary Tree",
+  "slug": "0226-invert-binary-tree",
+  "url": "https://leetcode.com/problems/invert-binary-tree/",
+  "difficulty": "Easy",
+  "tags": [
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Binary Tree"
+  ],
+  "rating": null,
+  "language": null,
+  "solved_at": "2026-10-29T16:33:13Z",
+  "submission_id": "2184881321",
+  "has_code": false,
+  "source": "cron"
+}

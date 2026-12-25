@@ -1,0 +1,19 @@
+{
+  "platform": "leetcode",
+  "problem_id": "2530",
+  "title": "Maximal Score After Applying K Operations",
+  "slug": "2530-maximal-score-after-applying-k-operations",
+  "url": "https://leetcode.com/problems/maximal-score-after-applying-k-operations/",
+  "difficulty": "Medium",
+  "tags": [
+    "Array",
+    "Greedy",
+    "Heap (Priority Queue)"
+  ],
+  "rating": null,
+  "language": null,
+  "solved_at": "2026-10-30T13:07:54Z",
+  "submission_id": "2185500987",
+  "has_code": false,
+  "source": "cron"
+}

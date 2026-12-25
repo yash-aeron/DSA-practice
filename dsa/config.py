@@ -9,6 +9,7 @@ DEFAULTS: dict = {
         "leetcode": {"username": "", "recent_limit": 20},
         "codeforces": {"username": ""},
         "atcoder": {"username": "", "since_days": 3650},
+        "cses": {"username": "", "enabled": True, "detail_limit": 25},
     },
     "serve": {"port": 8765},
     "git": {"auto_commit": True, "auto_push": True},

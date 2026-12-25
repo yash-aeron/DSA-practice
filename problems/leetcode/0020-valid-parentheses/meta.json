@@ -1,0 +1,19 @@
+{
+  "platform": "leetcode",
+  "problem_id": "20",
+  "title": "Valid Parentheses",
+  "slug": "0020-valid-parentheses",
+  "url": "https://leetcode.com/problems/valid-parentheses/",
+  "difficulty": "Easy",
+  "tags": [
+    "String",
+    "Stack",
+    "Bracket Sequences"
+  ],
+  "rating": null,
+  "language": null,
+  "solved_at": "2026-10-29T07:16:42Z",
+  "submission_id": "2184523407",
+  "has_code": false,
+  "source": "cron"
+}

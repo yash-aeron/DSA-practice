@@ -1,0 +1,17 @@
+{
+  "platform": "codeforces",
+  "problem_id": "71A",
+  "title": "Way Too Long Words",
+  "slug": "71a-way-too-long-words",
+  "url": "https://codeforces.com/contest/71/problem/A",
+  "difficulty": "Easy",
+  "tags": [
+    "strings"
+  ],
+  "rating": 800,
+  "language": "C++20 (GCC 13-64)",
+  "solved_at": "2026-01-16T11:02:39Z",
+  "submission_id": "358076517",
+  "has_code": false,
+  "source": "cron"
+}

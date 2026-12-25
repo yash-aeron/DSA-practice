@@ -29,6 +29,9 @@ jobs:
           # Optional: add a repository secret named LEETCODE_SESSION with your
           # leetcode.com session cookie to capture accepted code during sync.
           LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
+          # Optional: add a repository secret named CSES_SESSION with your
+          # cses.fi PHPSESSID cookie to sync solved CSES problems and code.
+          CSES_SESSION: ${{ secrets.CSES_SESSION }}
         run: python -m dsa sync --no-git
 
       - name: Commit and push changes

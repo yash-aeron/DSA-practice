@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from dsa.models import Solve
 from dsa.readme import END_MARKER, START_MARKER, write_readme
@@ -163,15 +165,33 @@ class ReadmeTests(unittest.TestCase):
                 solved_at="2026-12-24T10:00:00Z",
             )
         )
+        self.repo.write_solve(
+            make_solve(
+                platform="cses",
+                problem_id="1068",
+                title="Weird Algorithm",
+                slug="1068-weird-algorithm",
+                url="https://cses.fi/problemset/task/1068",
+                difficulty=None,
+                tags=["Introductory Problems"],
+                rating=None,
+                language="C++",
+                code="int main(){}",
+                solved_at="2026-12-23T10:00:00Z",
+            )
+        )
         changed = write_readme(self.repo)
         self.assertTrue(changed)
         readme = (self.root / "README.md").read_text(encoding="utf-8")
         self.assertIn("| LeetCode | 1 | 0 | 0 | 0 | **1** |", readme)
         self.assertIn("| Codeforces | 2 | 0 | 0 | 0 | **2** |", readme)
-        self.assertIn("| **Total** | **3** | **0** | **0** | **0** | **3** |", readme)
+        self.assertIn("| CSES | 0 | 0 | 0 | 1 | **1** |", readme)
+        self.assertIn("| **Total** | **3** | **0** | **0** | **1** | **4** |", readme)
         self.assertIn("[Two Sum](https://leetcode.com/problems/two-sum/)", readme)
         self.assertIn("[solution.py](problems/leetcode/0001-two-sum/solution.py)", readme)
         self.assertIn("[solution.cpp](problems/codeforces/158a-next-round/solution.cpp)", readme)
+        self.assertIn("[Weird Algorithm](https://cses.fi/problemset/task/1068)", readme)
+        self.assertIn("[solution.cpp](problems/cses/1068-weird-algorithm/solution.cpp)", readme)
         self.assertIn("Easy (800)", readme)
         self.assertIn("| pending |", readme)
         # Most recent solve first.
@@ -246,14 +266,31 @@ class ServiceTests(unittest.TestCase):
 
     def test_sync_platforms_without_usernames_is_noop(self):
         config = {
-            "platforms": {"leetcode": {"username": ""}, "codeforces": {"username": ""}, "atcoder": {"username": ""}},
+            "platforms": {
+                "leetcode": {"username": ""},
+                "codeforces": {"username": ""},
+                "atcoder": {"username": ""},
+                "cses": {"enabled": True, "detail_limit": 25},
+            },
             "git": {"auto_commit": True, "auto_push": True},
         }
-        result = sync_platforms(self.repo, config, do_git=False)
+        with mock.patch.dict(os.environ, {"CSES_SESSION": ""}, clear=False):
+            result = sync_platforms(self.repo, config, do_git=False)
         self.assertEqual(result["created"], [])
         self.assertEqual(result["errors"], {})
         self.assertEqual(result["platforms"]["leetcode"]["skipped"], "no username configured")
+        self.assertEqual(result["platforms"]["cses"]["skipped"], "no CSES_SESSION configured")
         self.assertFalse((self.root / "problems").exists())
+
+    def test_sync_platforms_cses_disabled_skips_even_with_session(self):
+        config = {
+            "platforms": {"cses": {"enabled": False, "detail_limit": 25}},
+            "git": {"auto_commit": True, "auto_push": True},
+        }
+        with mock.patch.dict(os.environ, {"CSES_SESSION": "dummy"}, clear=False):
+            result = sync_platforms(self.repo, config, platforms=["cses"], do_git=False)
+        self.assertEqual(result["errors"], {})
+        self.assertEqual(result["platforms"]["cses"]["skipped"], "disabled in config.toml")
 
 
 if __name__ == "__main__":
