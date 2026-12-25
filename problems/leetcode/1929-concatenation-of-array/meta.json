@@ -10,9 +10,9 @@
     "Simulation"
   ],
   "rating": null,
-  "language": null,
+  "language": "C++",
   "solved_at": "2026-12-24T09:42:42Z",
   "submission_id": "2223891195",
-  "has_code": false,
+  "has_code": true,
   "source": "cron"
 }
