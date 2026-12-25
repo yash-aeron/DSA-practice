@@ -1,0 +1,18 @@
+{
+  "platform": "leetcode",
+  "problem_id": "1",
+  "title": "Two Sum",
+  "slug": "0001-two-sum",
+  "url": "https://leetcode.com/problems/two-sum/",
+  "difficulty": "Easy",
+  "tags": [
+    "Array",
+    "Hash Table"
+  ],
+  "rating": null,
+  "language": null,
+  "solved_at": "2026-12-23T00:00:00Z",
+  "submission_id": null,
+  "has_code": false,
+  "source": "cli"
+}

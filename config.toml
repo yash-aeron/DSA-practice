@@ -32,5 +32,7 @@ auto_commit = true
 auto_push = true
 
 [sync]
+# Ignore synced solves dated before this YYYY-MM-DD cutoff (empty = no cutoff).
+since = "2026-12-23"
 # How far back Codeforces sync looks on the first run (in days).
 since_days = 3650

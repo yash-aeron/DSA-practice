@@ -1,4 +1,4 @@
-# Valid Palindrome
+# Two Sum
 
 ## Approach
 

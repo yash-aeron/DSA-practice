@@ -13,7 +13,7 @@ DEFAULTS: dict = {
     },
     "serve": {"port": 8765},
     "git": {"auto_commit": True, "auto_push": True},
-    "sync": {"since_days": 3650},
+    "sync": {"since": "", "since_days": 3650},
 }
 
 

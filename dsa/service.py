@@ -51,6 +51,12 @@ def write_solves(repo: Repo, solves: list[Solve], *, dry_run: bool = False) -> d
     }
 
 
+def _on_or_after_since(solve: Solve, since: str) -> bool:
+    if not since or not solve.solved_at:
+        return True
+    return str(solve.solved_at)[:10] >= since[:10]
+
+
 def sync_platforms(
     repo: Repo,
     config: dict,
@@ -60,6 +66,7 @@ def sync_platforms(
     do_git: bool = True,
 ) -> dict:
     selected = platforms or list(CRON_ADAPTERS.keys())
+    since = (config.get("sync", {}).get("since") or "").strip()
     results: dict[str, Any] = {"platforms": {}, "created": [], "updated": [], "unchanged": [], "errors": {}}
     all_solves: list[Solve] = []
 
@@ -95,6 +102,8 @@ def sync_platforms(
             except Exception as exc:  # keep other platforms working when one is down
                 results["errors"][platform] = str(exc)
                 continue
+        if since:
+            solves = [s for s in solves if _on_or_after_since(s, since)]
         results["platforms"][platform] = {"fetched": len(solves)}
         all_solves.extend(solves)
 

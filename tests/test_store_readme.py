@@ -292,6 +292,21 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(result["errors"], {})
         self.assertEqual(result["platforms"]["cses"]["skipped"], "disabled in config.toml")
 
+    def test_sync_platforms_respects_since_cutoff(self):
+        old_solve = make_solve(problem_id="53", slug="0053-maximum-subarray", title="Maximum Subarray", solved_at="2026-10-30T10:00:00Z")
+        new_solve = make_solve(problem_id="1929", slug="1929-concatenation-of-array", title="Concatenation of Array", solved_at="2026-12-24T10:00:00Z")
+        config = {
+            "platforms": {"leetcode": {"username": "ysh_192"}},
+            "sync": {"since": "2026-12-23"},
+            "git": {"auto_commit": True, "auto_push": True},
+        }
+        with mock.patch.dict("dsa.service.CRON_ADAPTERS", {"leetcode": lambda cfg: [old_solve, new_solve]}):
+            result = sync_platforms(self.repo, config, platforms=["leetcode"], do_git=False)
+        self.assertEqual(result["errors"], {})
+        self.assertEqual(result["platforms"]["leetcode"]["fetched"], 1)
+        self.assertEqual(result["created"], ["problems/leetcode/1929-concatenation-of-array"])
+        self.assertFalse(self.repo.entry_dir("leetcode", "0053-maximum-subarray").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

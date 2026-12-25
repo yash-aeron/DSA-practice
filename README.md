@@ -9,9 +9,8 @@ and my notes.
 
 | Platform | Easy | Medium | Hard | Other | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| LeetCode | 13 | 7 | 0 | 0 | **20** |
-| Codeforces | 3 | 0 | 0 | 0 | **3** |
-| **Total** | **16** | **7** | **0** | **0** | **23** |
+| LeetCode | 3 | 1 | 0 | 0 | **4** |
+| **Total** | **3** | **1** | **0** | **0** | **4** |
 
 ## Recent solves
 
@@ -20,18 +19,7 @@ and my notes.
 | 2026-12-25 | [Bulb Switcher](https://leetcode.com/problems/bulb-switcher/) | LeetCode | Medium | pending | [notes](problems/leetcode/0319-bulb-switcher/notes.md) |
 | 2026-12-25 | [Summary Ranges](https://leetcode.com/problems/summary-ranges/) | LeetCode | Easy | pending | [notes](problems/leetcode/0228-summary-ranges/notes.md) |
 | 2026-12-24 | [Concatenation of Array](https://leetcode.com/problems/concatenation-of-array/) | LeetCode | Easy | pending | [notes](problems/leetcode/1929-concatenation-of-array/notes.md) |
-| 2026-10-30 | [Maximal Score After Applying K Operations](https://leetcode.com/problems/maximal-score-after-applying-k-operations/) | LeetCode | Medium | pending | [notes](problems/leetcode/2530-maximal-score-after-applying-k-operations/notes.md) |
-| 2026-10-30 | [Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/) | LeetCode | Medium | pending | [notes](problems/leetcode/0102-binary-tree-level-order-traversal/notes.md) |
-| 2026-10-30 | [Move Zeroes](https://leetcode.com/problems/move-zeroes/) | LeetCode | Easy | pending | [notes](problems/leetcode/0283-move-zeroes/notes.md) |
-| 2026-10-30 | [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) | LeetCode | Medium | pending | [notes](problems/leetcode/0053-maximum-subarray/notes.md) |
-| 2026-10-29 | [Lowest Common Ancestor of a Binary Tree](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/) | LeetCode | Medium | pending | [notes](problems/leetcode/0236-lowest-common-ancestor-of-a-binary-tree/notes.md) |
-| 2026-10-29 | [Path Sum](https://leetcode.com/problems/path-sum/) | LeetCode | Easy | pending | [notes](problems/leetcode/0112-path-sum/notes.md) |
-| 2026-10-29 | [Symmetric Tree](https://leetcode.com/problems/symmetric-tree/) | LeetCode | Easy | pending | [notes](problems/leetcode/0101-symmetric-tree/notes.md) |
-| 2026-10-29 | [Same Tree](https://leetcode.com/problems/same-tree/) | LeetCode | Easy | pending | [notes](problems/leetcode/0100-same-tree/notes.md) |
-| 2026-10-29 | [Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/) | LeetCode | Easy | pending | [notes](problems/leetcode/0226-invert-binary-tree/notes.md) |
-| 2026-10-29 | [Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/) | LeetCode | Easy | pending | [notes](problems/leetcode/0104-maximum-depth-of-binary-tree/notes.md) |
-| 2026-10-29 | [Linked List Cycle II](https://leetcode.com/problems/linked-list-cycle-ii/) | LeetCode | Medium | pending | [notes](problems/leetcode/0142-linked-list-cycle-ii/notes.md) |
-| 2026-10-29 | [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) | LeetCode | Easy | pending | [notes](problems/leetcode/0206-reverse-linked-list/notes.md) |
+| 2026-12-23 | [Two Sum](https://leetcode.com/problems/two-sum/) | LeetCode | Easy | pending | [notes](problems/leetcode/0001-two-sum/notes.md) |
 <!-- DSA:END -->
 
 ## How this repo works
