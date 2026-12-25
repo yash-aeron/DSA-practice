@@ -9,9 +9,9 @@
     "Array"
   ],
   "rating": null,
-  "language": null,
+  "language": "C++",
   "solved_at": "2026-12-25T07:07:00Z",
   "submission_id": "2224402013",
-  "has_code": false,
+  "has_code": true,
   "source": "cron"
 }
