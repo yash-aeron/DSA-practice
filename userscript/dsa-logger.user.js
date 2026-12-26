@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         DSA Logger
 // @namespace    dsa-solutions
-// @version      0.2.1
+// @version      0.2.2
 // @description  Capture accepted solutions and log them to your local dsa-solutions repo (python -m dsa serve).
 // @match        https://leetcode.com/problems/*
 // @match        https://codeforces.com/contest/*/submit*
@@ -12,6 +12,7 @@
 // @match        https://codeforces.com/contest/*/status*
 // @match        https://codeforces.com/problemset/status*
 // @match        https://atcoder.jp/contests/*/submit*
+// @match        https://atcoder.jp/contests/*/tasks/*
 // @match        https://atcoder.jp/contests/*/submissions/me*
 // @match        https://cses.fi/problemset/result/*
 // @match        https://www.geeksforgeeks.org/problems/*
@@ -473,39 +474,43 @@
   // ---------- AtCoder ----------------------------------------------------------
 
   function initAtCoderSubmit() {
-    const match = location.pathname.match(/\/contests\/([^/]+)\/submit/);
+    const match = location.pathname.match(/\/contests\/([^/]+)\/(?:submit|tasks\/([^/]+))/);
     if (!match) return;
     const contest = match[1];
+    const urlTaskId = match[2] || '';
 
     document.addEventListener('submit', (event) => {
       const form = event.target;
       if (!(form instanceof HTMLFormElement)) return;
-      const textarea = form.querySelector('textarea[name="source_code"], textarea');
-      if (!textarea || !textarea.value.trim()) return;
+      const textarea = form.querySelector('textarea[name="sourceCode"], textarea[name="source_code"], textarea');
+      const editor = getEditorCode();
+      const code = ((editor && editor.code && editor.code.trim()) ? editor.code : (textarea ? textarea.value : ''));
+      if (!code.trim()) return;
 
-      const langSelect = form.querySelector('select[name="language_id"]');
+      const langSelect = form.querySelector('select[name="data.LanguageId"], select[name="language_id"]');
       const langOption = langSelect && langSelect.options[langSelect.selectedIndex];
       const language = langOption ? (langOption.textContent || '').trim() : null;
 
-      const taskSelect = form.querySelector('select[name="task_id"]');
-      let taskId = '';
+      const taskField = form.querySelector('select[name="data.TaskScreenName"], select[name="task_id"], input[name="data.TaskScreenName"]');
+      let taskId = urlTaskId || '';
       let taskLabel = '';
-      if (taskSelect) {
-        taskId = taskSelect.value || '';
-        const opt = taskSelect.options[taskSelect.selectedIndex];
-        taskLabel = opt ? (opt.textContent || '').trim() : '';
+      if (taskField) {
+        if (!taskId) taskId = taskField.value || '';
+        if (taskField.options && taskField.selectedIndex >= 0) {
+          taskLabel = (taskField.options[taskField.selectedIndex].textContent || '').trim();
+        }
       }
       if (!taskId) {
         const params = new URLSearchParams(location.search);
         taskId = params.get('task') || '';
       }
       if (!taskId) return;
-      const title = cleanTitle(taskLabel.replace(/^[^-–]+[-–]\s*/, '')) || taskId;
+      const title = cleanTitle(taskLabel.replace(/^[^-–]+[-–]\s*/, '') || currentTitle(taskId)) || taskId;
 
       store.set(PENDING_AC, {
         contest,
         taskId,
-        code: textarea.value,
+        code,
         language,
         title,
         url: `https://atcoder.jp/contests/${contest}/tasks/${taskId}`,

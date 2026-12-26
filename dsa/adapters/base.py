@@ -1,6 +1,18 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime, timezone
+
+
+def since_to_epoch(since: str | None) -> int | None:
+    """Convert a YYYY-MM-DD cutoff date string to a UTC midnight epoch timestamp."""
+    if not since:
+        return None
+    try:
+        dt = datetime.strptime(str(since).strip()[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        return int(dt.timestamp())
+    except ValueError:
+        return None
 
 
 def slugify(text: str) -> str:

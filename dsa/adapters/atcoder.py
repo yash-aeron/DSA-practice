@@ -5,23 +5,27 @@ from typing import Any
 
 from ..http import request_json
 from ..models import Solve, epoch_to_iso, level_from_rating
+from .base import since_to_epoch
 
 SUBMISSIONS_URL = "https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions"
 PROBLEMS_URL = "https://kenkoooo.com/atcoder/resources/problems.json"
 MODELS_URL = "https://kenkoooo.com/atcoder/resources/problem-models.json"
 
 
-def parse_submissions(submissions: list[dict]) -> list[dict]:
-    """Earliest AC per problem, sorted by time."""
+def parse_submissions(submissions: list[dict], *, since_epoch: int | None = None) -> list[dict]:
+    """Earliest AC per problem (on or after since_epoch), sorted by time."""
     earliest: dict[str, dict] = {}
     for sub in submissions:
         if sub.get("result") != "AC":
+            continue
+        ts = int(sub.get("epoch_second") or 0)
+        if since_epoch is not None and ts < since_epoch:
             continue
         problem_id = sub.get("problem_id")
         if not problem_id:
             continue
         current = earliest.get(problem_id)
-        if current is None or int(sub.get("epoch_second") or 0) < int(current.get("epoch_second") or 0):
+        if current is None or ts < int(current.get("epoch_second") or 0):
             earliest[problem_id] = sub
     return sorted(earliest.values(), key=lambda s: int(s.get("epoch_second") or 0))
 
@@ -86,8 +90,9 @@ def fetch(config: dict) -> list[Solve]:
     submissions = _fetch_submissions(username, since_days)
     if not submissions:
         return []
+    since_epoch = since_to_epoch(config.get("sync", {}).get("since"))
     problems, models = fetch_index()
-    return [solve_from_submission(sub, problems, models) for sub in parse_submissions(submissions)]
+    return [solve_from_submission(sub, problems, models) for sub in parse_submissions(submissions, since_epoch=since_epoch)]
 
 
 def fetch_problem_info(problem_id: str) -> dict:

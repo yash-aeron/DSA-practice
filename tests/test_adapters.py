@@ -148,6 +148,15 @@ class AtCoderTests(unittest.TestCase):
         picks = atcoder.parse_submissions(subs)
         self.assertEqual([s["id"] for s in picks], [3, 4])
 
+    def test_parse_submissions_respects_since_epoch(self):
+        subs = [
+            {"id": 1, "problem_id": "abc300_a", "result": "AC", "epoch_second": 10},
+            {"id": 2, "problem_id": "abc300_a", "result": "AC", "epoch_second": 50},
+            {"id": 3, "problem_id": "abc300_a", "result": "AC", "epoch_second": 60},
+        ]
+        picks = atcoder.parse_submissions(subs, since_epoch=40)
+        self.assertEqual([s["id"] for s in picks], [2])
+
     def test_solve_from_submission(self):
         sub = {"id": 2, "problem_id": "abc300_a", "contest_id": "abc300", "epoch_second": 20, "language": "Python (CPython 3.11.4)"}
         solve = atcoder.solve_from_submission(sub, self.PROBLEMS, self.MODELS)

@@ -1,23 +1,12 @@
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
 
 from ..http import request_json
 from ..models import Solve, epoch_to_iso, level_from_rating
-from .base import slugify
+from .base import since_to_epoch, slugify
 
 API_URL = "https://codeforces.com/api/user.status"
-
-
-def _since_epoch(since: str | None) -> int | None:
-    if not since:
-        return None
-    try:
-        dt = datetime.strptime(str(since).strip()[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
-        return int(dt.timestamp())
-    except ValueError:
-        return None
 
 
 def parse_submissions(data: dict) -> list[dict]:
@@ -76,5 +65,5 @@ def fetch(config: dict) -> list[Solve]:
     data = request_json(f"{API_URL}?handle={username}&from=1&count=10000")
     if data.get("status") != "OK":
         raise RuntimeError(f"Codeforces API error: {data.get('comment') or data}")
-    since_epoch = _since_epoch(config.get("sync", {}).get("since"))
+    since_epoch = since_to_epoch(config.get("sync", {}).get("since"))
     return [solve_from_submission(sub) for sub in first_ac_per_problem(parse_submissions(data), since_epoch=since_epoch)]
