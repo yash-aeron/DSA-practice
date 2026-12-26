@@ -1,0 +1,17 @@
+{
+  "platform": "cses",
+  "problem_id": "1068",
+  "title": "Weird Algorithm",
+  "slug": "1068-weird-algorithm",
+  "url": "https://cses.fi/problemset/task/1068",
+  "difficulty": null,
+  "tags": [
+    "Introductory Problems"
+  ],
+  "rating": null,
+  "language": "C++ (C++20)",
+  "solved_at": "2026-12-26T07:36:40Z",
+  "submission_id": "18763554",
+  "has_code": true,
+  "source": "userscript"
+}
