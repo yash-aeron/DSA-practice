@@ -1,11 +1,13 @@
 // ==UserScript==
 // @name         DSA Logger
 // @namespace    dsa-solutions
-// @version      0.2.0
+// @version      0.2.1
 // @description  Capture accepted solutions and log them to your local dsa-solutions repo (python -m dsa serve).
 // @match        https://leetcode.com/problems/*
 // @match        https://codeforces.com/contest/*/submit*
+// @match        https://codeforces.com/contest/*/problem/*
 // @match        https://codeforces.com/problemset/submit*
+// @match        https://codeforces.com/problemset/problem/*
 // @match        https://codeforces.com/contest/*/my*
 // @match        https://codeforces.com/contest/*/status*
 // @match        https://codeforces.com/problemset/status*
@@ -379,8 +381,8 @@
   // ---------- Codeforces -------------------------------------------------------
 
   function initCodeforcesSubmit() {
-    const inContest = /\/contest\/\d+\/submit/.test(location.pathname);
-    const inProblemset = /\/problemset\/submit/.test(location.pathname);
+    const inContest = /\/contest\/\d+\/(submit|problem\/)/.test(location.pathname);
+    const inProblemset = /\/problemset\/(submit|problem\/)/.test(location.pathname);
     if (!inContest && !inProblemset) return;
 
     document.addEventListener('submit', (event) => {
@@ -388,18 +390,21 @@
       if (!(form instanceof HTMLFormElement)) return;
       if (!/submit/.test(form.getAttribute('action') || '')) return;
       const textarea = form.querySelector('textarea[name="source"], textarea[name="program"], textarea');
-      if (!textarea || !textarea.value.trim()) return;
+      const editor = getEditorCode();
+      const code = ((editor && editor.code && editor.code.trim()) ? editor.code : (textarea ? textarea.value : ''));
+      if (!code.trim()) return;
 
-      const urlContest = location.pathname.match(/\/contest\/(\d+)/);
-      let contestId = urlContest ? urlContest[1] : '';
-      let problemIndex = '';
+      const urlContest = location.pathname.match(/\/contest\/(\d+)(?:\/problem\/([A-Za-z0-9]+))?/);
+      const urlProblemset = location.pathname.match(/\/problemset\/problem\/(\d+)\/([A-Za-z0-9]+)/);
+      let contestId = (urlContest && urlContest[1]) || (urlProblemset && urlProblemset[1]) || '';
+      let problemIndex = (urlContest && urlContest[2]) || (urlProblemset && urlProblemset[2]) || '';
       const codeInput = form.querySelector('[name="submittedProblemCode"]');
       const indexInput = form.querySelector('[name="submittedProblemIndex"]');
       if (codeInput && codeInput.value) {
         const m = String(codeInput.value).match(/^(\d+)([A-Za-z][A-Za-z0-9]*)$/);
         if (m) {
           contestId = contestId || m[1];
-          problemIndex = m[2];
+          problemIndex = problemIndex || m[2];
         }
       }
       if (!problemIndex && indexInput && indexInput.value) problemIndex = indexInput.value;
@@ -417,7 +422,7 @@
       store.set(PENDING_CF, {
         contestId,
         problemIndex,
-        code: textarea.value,
+        code,
         language,
         title,
         url: `https://codeforces.com/contest/${contestId}/problem/${problemIndex}`,
