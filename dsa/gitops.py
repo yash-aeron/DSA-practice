@@ -54,6 +54,12 @@ def commit_and_push(root, message: str, *, push: bool = True) -> dict:
         remotes = _run_git(root, ["remote"])
         if remotes is not None and remotes.stdout.strip():
             pushed = _run_git(root, ["push"])
+            if pushed is not None and pushed.returncode != 0:
+                rebased = _run_git(root, ["pull", "--rebase", "--autostash"])
+                if rebased is not None and rebased.returncode == 0:
+                    pushed = _run_git(root, ["push"])
+                else:
+                    _run_git(root, ["rebase", "--abort"])
             result["pushed"] = bool(pushed is not None and pushed.returncode == 0)
             if not result["pushed"] and pushed is not None:
                 result["reason"] = pushed.stderr.strip()
