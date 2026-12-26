@@ -10,9 +10,9 @@
     "math"
   ],
   "rating": 800,
-  "language": "C++20 (GCC 13-64)",
+  "language": "GNU G++17",
   "solved_at": "2026-12-26T08:18:13Z",
   "submission_id": "403666550",
-  "has_code": false,
+  "has_code": true,
   "source": "cron"
 }
