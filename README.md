@@ -10,13 +10,15 @@ and my notes.
 | Platform | Easy | Medium | Hard | Other | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | LeetCode | 5 | 1 | 0 | 0 | **6** |
+| Codeforces | 1 | 0 | 0 | 0 | **1** |
 | CSES | 0 | 0 | 0 | 1 | **1** |
-| **Total** | **5** | **1** | **0** | **1** | **7** |
+| **Total** | **6** | **1** | **0** | **1** | **8** |
 
 ## Recent solves
 
 | Date | Problem | Platform | Difficulty | Code | Notes |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 | [Watermelon](https://codeforces.com/contest/4/problem/A) | Codeforces | Easy (800) | pending | [notes](problems/codeforces/4a-watermelon/notes.md) |
 | 2026-12-26 | [Weird Algorithm](https://cses.fi/problemset/task/1068) | CSES | — | [solution.cpp](problems/cses/1068-weird-algorithm/solution.cpp) | [notes](problems/cses/1068-weird-algorithm/notes.md) |
 | 2026-12-26 | [Richest Customer Wealth](https://leetcode.com/problems/richest-customer-wealth/) | LeetCode | Easy | [solution.cpp](problems/leetcode/1672-richest-customer-wealth/solution.cpp) | [notes](problems/leetcode/1672-richest-customer-wealth/notes.md) |
 | 2026-12-26 | [Running Sum of 1d Array](https://leetcode.com/problems/running-sum-of-1d-array/) | LeetCode | Easy | [solution.cpp](problems/leetcode/1480-running-sum-of-1d-array/solution.cpp) | [notes](problems/leetcode/1480-running-sum-of-1d-array/notes.md) |

@@ -112,6 +112,15 @@ class CodeforcesTests(unittest.TestCase):
         picks = codeforces.first_ac_per_problem(submissions)
         self.assertEqual([s["id"] for s in picks], [3, 4, 5])
 
+    def test_first_ac_per_problem_respects_since_epoch(self):
+        submissions = [
+            self._submission(1, "OK", "A", seconds=100),
+            self._submission(2, "OK", "A", seconds=500),
+            self._submission(3, "OK", "A", seconds=600),
+        ]
+        picks = codeforces.first_ac_per_problem(submissions, since_epoch=400)
+        self.assertEqual([s["id"] for s in picks], [2])
+
     def test_solve_from_submission(self):
         solve = codeforces.solve_from_submission(self._submission(7, "OK", "A"))
         self.assertEqual(solve.platform, "codeforces")
