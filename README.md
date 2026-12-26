@@ -9,13 +9,14 @@ and my notes.
 
 | Platform | Easy | Medium | Hard | Other | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| LeetCode | 3 | 1 | 0 | 0 | **4** |
-| **Total** | **3** | **1** | **0** | **0** | **4** |
+| LeetCode | 4 | 1 | 0 | 0 | **5** |
+| **Total** | **4** | **1** | **0** | **0** | **5** |
 
 ## Recent solves
 
 | Date | Problem | Platform | Difficulty | Code | Notes |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 | [Running Sum of 1d Array](https://leetcode.com/problems/running-sum-of-1d-array/) | LeetCode | Easy | [solution.cpp](problems/leetcode/1480-running-sum-of-1d-array/solution.cpp) | [notes](problems/leetcode/1480-running-sum-of-1d-array/notes.md) |
 | 2026-12-25 | [Bulb Switcher](https://leetcode.com/problems/bulb-switcher/) | LeetCode | Medium | [solution.cpp](problems/leetcode/0319-bulb-switcher/solution.cpp) | [notes](problems/leetcode/0319-bulb-switcher/notes.md) |
 | 2026-12-25 | [Summary Ranges](https://leetcode.com/problems/summary-ranges/) | LeetCode | Easy | [solution.cpp](problems/leetcode/0228-summary-ranges/solution.cpp) | [notes](problems/leetcode/0228-summary-ranges/notes.md) |
 | 2026-12-24 | [Concatenation of Array](https://leetcode.com/problems/concatenation-of-array/) | LeetCode | Easy | [solution.cpp](problems/leetcode/1929-concatenation-of-array/solution.cpp) | [notes](problems/leetcode/1929-concatenation-of-array/notes.md) |
